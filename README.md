@@ -2,6 +2,8 @@
 
 Syntax highlighting for [Lispex](https://www.lispex.com/), a safe language for business rules. It uses the standard Highlight.js scopes, so every existing theme works.
 
+The highlighting rules follow the Lispex 1.21 syntax line. Syntax highlighting is not language validation or a claim of Lispex 2.0 compatibility.
+
 ## Install
 
 ```sh
@@ -31,7 +33,7 @@ Commit the rebuilt `dist/` files with any grammar change.
 
 ## Links
 
-- [Lispex documentation](https://www.lispex.com/en/docs)
+- [Lispex 1.21 documentation](https://www.lispex.com/v1.21/en/docs)
 - [Lispex on npm](https://www.npmjs.com/package/lispex)
 - [Reader grammar](https://www.lispex.com/v1.21/en/docs/reference/reader-grammar)
 - [Exact numbers](https://www.lispex.com/v1.21/en/docs/manual/numbers)
