@@ -24,7 +24,7 @@ CommonJS works with `require('highlightjs-lispex')`. In a browser, load `dist/li
 
 ## Lispex tokens
 
-The grammar highlights both forms of `define`, parameters, named loops, bindings in `let`, `let*`, `letrec` and `do`, module names and guard variables. It recognizes `else` and `=>` in `cond` and `guard` clauses and `rename` in import and export specifications. It does not mark clause keywords in `case`.
+The grammar highlights both forms of `define`, parameters, named loops, bindings in `let`, `let*`, `letrec` and `do`, guard variables, module names, imported names and aliases. It recognizes `else` and `=>` in `cond` and `guard` clauses and `rename` in import and export specifications. It does not mark clause keywords in `case`.
 
 Quotes, quasiquotes and vectors keep nested symbols in data scopes. Unquotes inside quasiquotes do not switch back to code. Procedure references use spelling even when a binding shadows a standard name. Highlighting does not validate a program.
 

@@ -38,10 +38,12 @@ export default function lispex() {
     discard
   ];
 
+  const dot = { begin: new RegExp('\\.' + end, 'u'), relevance: 0 };
+
   // A prefix consumes one complete datum, including any intervening comments.
   const dataName = { begin: name, scope: 'symbol', relevance: 0 };
   const data = { begin: /(?:#(?:u8)?)?\(/, end: /\)/ };
-  data.contains = [...gap, ...literals, prefix, data, dataName];
+  data.contains = [...gap, ...literals, prefix, data, dot, dataName];
   const takeData = [...gap, prefix, ...[...literals, data, dataName].map(mode => ({
     ...mode, endsParent: true
   }))];
@@ -60,7 +62,6 @@ export default function lispex() {
   // or binding group ends, starts switches to ordinary expressions until ')'.
   const body = { end: /\)/, endsParent: true, contains: expressions };
   const variable = { begin: name, scope: 'variable' };
-  const dot = { begin: new RegExp('\\.' + end, 'u'), relevance: 0 };
   const parameters = { begin: /\(/, end: /\)/, endsParent: true, contains: [...gap, dot, variable] };
   const signature = {
     begin: /\(/, end: /(?=\))/, contains: [...gap, { begin: name, scope: 'title.function', endsParent: true }],
@@ -93,9 +94,13 @@ export default function lispex() {
   const rename = {
     begin: /\(/, end: /(?=[^\p{White_Space}])/u,
     contains: [...gap, { begin: words(markers, s => s === 'rename'), scope: 'keyword', endsParent: true }],
-    starts: { end: /\)/, contains: [...gap, { begin: name }] }
+    // The second name is the one the rename introduces.
+    starts: { end: /\)/, contains: [...gap, { begin: name, end: /(?=\))/, contains: [...gap, variable] }] }
   };
-  const members = [...gap, rename, { begin: name }];
+  const imports = {
+    begin: /\(/, end: /\)/,
+    contains: [...gap, { begin: name, end: /(?=\))/, contains: [...gap, rename, variable] }]
+  };
   const form = (names, targets, source = special) => ({
     begin: words(source, s => names.includes(s)), beginScope: 'keyword', end: /(?=\))/,
     contains: [...gap, ...targets], starts: body
@@ -113,9 +118,10 @@ export default function lispex() {
       end: /\)/, endsParent: true, contains: [...gap, ...literals, data, prefix, dataName] },
     { begin: words(special, s => s === 'cond'), beginScope: 'keyword',
       end: /\)/, endsParent: true, contains: [...gap, clause] },
-    { ...body, begin: words(modules, s => s === 'export'), beginScope: 'keyword', contains: members },
+    { ...body, begin: words(modules, s => s === 'export'), beginScope: 'keyword',
+      contains: [...gap, rename, { begin: name }] },
     { ...body, begin: words(modules, s => s === 'import'), beginScope: 'keyword',
-      contains: [...gap, { begin: /\(/, end: /\)/, contains: members }, { begin: name }] },
+      contains: [...gap, imports, { begin: name }] },
     { ...body, begin: words(special), beginScope: 'keyword' },
     { ...body, begin: words(modules), beginScope: 'keyword' },
     { ...body, begin: /(?=[^\p{White_Space})])/u }
